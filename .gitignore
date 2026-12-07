@@ -1,0 +1,15 @@
+# Compiled outputs & binaries
+java/out/
+c/*.exe
+c/enrollment_engine
+
+# Runtime local cache & local overrides
+data/firebase-local-store.json
+data/firebase.properties
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/

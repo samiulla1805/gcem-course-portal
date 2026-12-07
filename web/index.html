@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2F3690" />
+  <title>GCEM — Course Registration &amp; Enrollment Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#mainContent" class="skip-link">Skip to main content</a>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite" aria-atomic="true">
+    <div class="toast-icon" id="toastIcon" aria-hidden="true">i</div>
+    <div class="toast-body">
+      <div class="toast-title" id="toastTitle">Notice</div>
+      <div class="toast-message" id="toastMessage"></div>
+    </div>
+    <button id="toastCloseBtn" class="toast-close" type="button" aria-label="Dismiss notification">&times;</button>
+  </div>
+
+  <div class="portal-shell">
+    <!-- Top Header -->
+    <header class="top-header">
+      <div class="header-inner">
+        <div class="brand-group">
+          <a href="#courses" class="brand-link" id="brandHomeLink" aria-label="Gopalan College of Engineering and Management Course Portal">
+            <img src="assets/gcem-logo.svg" alt="Gopalan College of Engineering and Management" class="gcem-logo" />
+            <span class="brand-divider" aria-hidden="true"></span>
+            <span class="brand-text">
+              <strong>Course Portal</strong>
+              <small>GCEM Bengaluru</small>
+            </span>
+          </a>
+
+          <!-- Desktop Navigation (Dynamically filtered by role) -->
+          <nav id="desktopNav" class="desktop-nav hidden" aria-label="Primary Navigation" role="tablist">
+            <button class="top-nav-item active" data-tab="Courses" type="button" role="tab" aria-selected="true">Courses</button>
+            <button class="top-nav-item admin-only hidden" data-tab="Students" type="button" role="tab" aria-selected="false">Students</button>
+            <button class="top-nav-item" id="topNavRecordsBtn" data-tab="Records" type="button" role="tab" aria-selected="false">My Registrations</button>
+            <button class="top-nav-item admin-only hidden" data-tab="Rosters" type="button" role="tab" aria-selected="false">Rosters</button>
+            <button class="top-nav-item" id="topNavProfileBtn" data-tab="Profile" type="button" role="tab" aria-selected="false">Account</button>
+          </nav>
+        </div>
+
+        <div class="header-actions">
+          <!-- Cloud DB Status Pill (Admin only) -->
+          <button id="headerSyncBtn" class="status-chip admin-only hidden" type="button" title="Cloud database sync status">
+            <span class="status-dot" id="headerFbDot" aria-hidden="true"></span>
+            <span id="headerFbText">Cloud Sync</span>
+          </button>
+
+          <!-- Guest Action -->
+          <button id="headerSignInBtn" class="btn-primary btn-sm" type="button">Sign In</button>
+
+          <!-- Authenticated User Pill -->
+          <div id="headerUserMenu" class="user-pill hidden">
+            <button id="headerProfileBtn" class="user-pill-btn" type="button" title="Account">
+              <span class="avatar-mini" id="headerAvatar" aria-hidden="true">ST</span>
+              <span class="user-pill-text">
+                <strong id="headerGreeting">User</strong>
+                <small id="headerSub">1GD</small>
+              </span>
+            </button>
+            <button id="headerLogoutBtn" class="icon-btn-subtle" type="button" aria-label="Sign out" title="Sign out">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="mainContent" class="portal-main" tabindex="-1">
+      <div class="container">
+
+        <!-- Guest Banner -->
+        <section id="guestBanner" class="guest-banner" aria-label="Welcome">
+          <div class="guest-banner-copy">
+            <span class="eyebrow">Gopalan College of Engineering and Management</span>
+            <h1>Course Registration &amp; Enrollment Portal</h1>
+            <p>View available courses below, or sign in with your USN or email to manage your registered courses.</p>
+          </div>
+          <div class="guest-banner-actions">
+            <button id="bannerSignInBtn" class="btn-primary" type="button">Sign In</button>
+          </div>
+        </section>
+
+        <!-- TAB 1: COURSES -->
+        <section id="viewCourses" class="tab-view active" aria-labelledby="coursesHeading">
+          <div class="stats-grid" aria-label="Overview">
+            <div class="stat-card">
+              <span class="stat-label" id="statOneLabel">Catalog Courses</span>
+              <strong class="stat-val" id="statOneVal">--</strong>
+              <span class="stat-sub" id="statOneSub">Available for registration</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label" id="statTwoLabel">Open Seats</span>
+              <strong class="stat-val" id="statTwoVal">--</strong>
+              <span class="stat-sub" id="statTwoSub">Across all courses</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label" id="statThreeLabel">Available Courses</span>
+              <strong class="stat-val" id="statThreeVal">--</strong>
+              <span class="stat-sub" id="statThreeSub">Open for enrollment</span>
+            </div>
+          </div>
+
+          <div class="toolbar-panel">
+            <div class="search-wrap">
+              <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="courseSearch" class="sr-only">Search courses</label>
+              <input id="courseSearch" type="search" placeholder="Search courses, codes, or departments..." autocomplete="off" />
+              <button id="clearSearchBtn" class="clear-search hidden" type="button" aria-label="Clear search">&times;</button>
+            </div>
+
+            <div class="filter-controls">
+              <div class="filter-chips" id="statusFilters" role="group" aria-label="Filter courses by availability">
+                <button class="chip active" data-filter="ALL" type="button" aria-pressed="true">All</button>
+                <button class="chip" data-filter="OPEN" type="button" aria-pressed="false">Available</button>
+                <button class="chip student-only hidden" id="chipMyClasses" data-filter="ENROLLED" type="button" aria-pressed="false">My Registered</button>
+                <button class="chip" data-filter="FULL" type="button" aria-pressed="false">Full</button>
+              </div>
+
+              <div class="dept-select-wrap">
+                <label for="deptSelect" class="sr-only">Filter by branch or department</label>
+                <select id="deptSelect" class="select-compact">
+                  <option value="ALL">All Departments</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <div>
+              <h2 id="coursesHeading">Course Catalog</h2>
+              <p class="section-subtitle" id="courseCountText">Loading courses...</p>
+            </div>
+            <div id="adminActionGroup" class="admin-action-group hidden">
+              <button id="openAddStudentBtn" class="btn-secondary btn-sm" type="button">+ Add Student</button>
+              <button id="openAddCourseBtn" class="btn-primary btn-sm" type="button">+ New Course</button>
+            </div>
+          </div>
+
+          <div id="courseList" class="course-grid"></div>
+        </section>
+
+        <!-- TAB 2: STUDENTS MANAGEMENT (ADMIN ONLY) -->
+        <section id="viewStudents" class="tab-view" aria-labelledby="studentsHeading">
+          <div class="section-head">
+            <div>
+              <h2 id="studentsHeading">Student Accounts</h2>
+              <p class="section-subtitle">Create student logins, set or reset passwords, update details, or remove students</p>
+            </div>
+            <button id="studentsTabAddBtn" class="btn-primary btn-sm" type="button">+ Add Student</button>
+          </div>
+
+          <div class="toolbar-panel">
+            <div class="search-wrap">
+              <svg class="search-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <label for="studentSearch" class="sr-only">Search students</label>
+              <input id="studentSearch" type="search" placeholder="Search students by USN, name, branch, or email..." autocomplete="off" />
+            </div>
+          </div>
+
+          <div id="studentsList" class="records-container"></div>
+        </section>
+
+        <!-- TAB 3: REGISTRATIONS / ENROLLMENT RECORDS -->
+        <section id="viewRecords" class="tab-view" aria-labelledby="recordsHeading">
+          <div class="section-head">
+            <div>
+              <h2 id="recordsHeading">My Registered Courses</h2>
+              <p class="section-subtitle" id="recordsSubtitle">Courses you are currently registered for or dropped</p>
+            </div>
+            <span class="mono-badge" id="recordCountBadge">0 records</span>
+          </div>
+
+          <div class="records-toolbar">
+            <div id="recScopeControl" class="segmented-control compact hidden" role="group" aria-label="Record scope">
+              <button id="recAllBtn" class="seg-btn active" type="button" aria-pressed="true">All Records</button>
+              <button id="recMineBtn" class="seg-btn" type="button" aria-pressed="false">My History</button>
+            </div>
+
+            <div class="filter-chips" id="recordStatusFilters" role="group" aria-label="Filter records by status">
+              <button class="chip active" data-rec-status="ALL" type="button" aria-pressed="true">All</button>
+              <button class="chip" data-rec-status="ACTIVE" type="button" aria-pressed="false">Active</button>
+              <button class="chip" data-rec-status="DROPPED" type="button" aria-pressed="false">Dropped</button>
+            </div>
+          </div>
+
+          <div id="recordsList" class="records-container"></div>
+        </section>
+
+        <!-- TAB 4: COURSE ROSTERS (ADMIN ONLY) -->
+        <section id="viewRosters" class="tab-view" aria-labelledby="rostersHeading">
+          <div class="section-head">
+            <div>
+              <h2 id="rostersHeading">Course Rosters</h2>
+              <p class="section-subtitle">Manage enrolled students per course and export rosters</p>
+            </div>
+            <button id="downloadCsvBtn" class="btn-secondary btn-sm" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
+
+          <div class="panel-card roster-picker-card">
+            <div class="field-row">
+              <div class="field">
+                <label for="rosterCourseSelect">Select Course</label>
+                <select id="rosterCourseSelect"></select>
+              </div>
+              <div class="field">
+                <label for="rosterEnrollStudentSelect">Add Student to Course</label>
+                <div class="inline-enroll-row">
+                  <select id="rosterEnrollStudentSelect"></select>
+                  <button id="rosterEnrollBtn" class="btn-primary btn-sm" type="button">Enroll</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rosterSummaryCard" class="roster-summary"></div>
+
+          <div class="section-subhead">
+            <span>Enrolled Students</span>
+            <span id="rosterCountLabel" class="mono-badge">0 enrolled</span>
+          </div>
+          <div id="rosterStudentList" class="roster-container"></div>
+        </section>
+
+        <!-- TAB 5: ACCOUNT / SETTINGS -->
+        <section id="viewProfile" class="tab-view" aria-labelledby="profileHeading">
+          <div class="section-head">
+            <div>
+              <h2 id="profileHeading">Account</h2>
+              <p class="section-subtitle" id="profileSubtitle">Your GCEM student profile details</p>
+            </div>
+          </div>
+
+          <div class="settings-grid" id="profileSettingsGrid">
+            <!-- Account Card -->
+            <div class="panel-card profile-card" id="profileSignedInCard">
+              <div class="profile-top">
+                <div class="profile-avatar" id="profileAvatar" aria-hidden="true">ST</div>
+                <div class="profile-meta">
+                  <h3 id="profileName">Student</h3>
+                  <p id="profileEmail"></p>
+                  <div class="profile-tags">
+                    <span class="tag-indigo" id="profileId">1GD</span>
+                    <span class="tag-emerald" id="profileRole">STUDENT</span>
+                    <span class="tag-slate" id="profileDept">CSE</span>
+                  </div>
+                </div>
+              </div>
+              <button id="logoutBtn" class="btn-danger-outline btn-block" type="button">Sign Out</button>
+            </div>
+
+            <!-- Cloud Database Card (Admin Only) -->
+            <div class="panel-card profile-card admin-only hidden" id="adminCloudCard">
+              <div>
+                <div class="panel-title">
+                  <span>Cloud Database (Free Spark Tier)</span>
+                  <span class="status-pill" id="profileFbBadge">Connecting...</span>
+                </div>
+                <p class="panel-desc" id="profileFbDesc">
+                  Synced automatically with Cloud Firestore.
+                </p>
+              </div>
+              <button id="openFirebaseModalBtn" class="btn-secondary btn-block" type="button">
+                Cloud Database Settings
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- Institutional Footer & Credits -->
+      <footer class="portal-footer">
+        <div class="container footer-inner">
+          <div class="footer-college">Gopalan College of Engineering and Management &bull; Course Registration Portal</div>
+          <div class="footer-credit">Developed by <strong>Samiulla</strong> (3rd Sem, CSE) &amp; <strong>V Brijesh</strong></div>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Mobile Bottom Navigation (Shown on Android/mobile when signed in) -->
+    <nav id="bottomNav" class="bottom-nav hidden" aria-label="Mobile Navigation" role="tablist">
+      <button class="nav-item active" data-tab="Courses" type="button" role="tab" aria-selected="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+        </svg>
+        <span>Courses</span>
+      </button>
+      <button class="nav-item admin-only hidden" data-tab="Students" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+        </svg>
+        <span>Students</span>
+      </button>
+      <button class="nav-item" id="botNavRecordsBtn" data-tab="Records" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect width="18" height="18" x="3" y="4" rx="2"/><path d="M8 10h8M8 14h6"/>
+        </svg>
+        <span id="botNavRecordsLabel">My Courses</span>
+      </button>
+      <button class="nav-item admin-only hidden" data-tab="Rosters" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>
+          <polyline points="16 11 18 13 22 9"/>
+        </svg>
+        <span>Rosters</span>
+      </button>
+      <button class="nav-item" id="botNavProfileBtn" data-tab="Profile" type="button" role="tab" aria-selected="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/>
+        </svg>
+        <span id="botNavProfileLabel">Account</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== SIGN IN MODAL ==================== -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="authModalTitle">GCEM Portal Sign In</h2>
+          <p class="modal-sub" id="authPromptContext">Sign in with your USN or email.</p>
+        </div>
+        <button id="closeAuthModal" class="icon-close" type="button" aria-label="Close sign in dialog">&times;</button>
+      </div>
+
+      <div id="authInlineError" class="inline-alert hidden" role="alert"></div>
+
+      <form id="loginForm" class="auth-form" novalidate>
+        <div class="field">
+          <label for="loginIdentifier">Email or USN</label>
+          <input id="loginIdentifier" type="text" required autocomplete="username" autocapitalize="characters" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="password-wrap">
+            <input id="loginPassword" type="password" required autocomplete="current-password" />
+            <button type="button" class="toggle-pw-btn" data-target="loginPassword" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn-primary btn-block">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT STUDENT MODAL (ADMIN ONLY) ==================== -->
+  <div id="studentModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="studentModalTitle">Add Student Account</h2>
+          <p class="modal-sub" id="studentModalSub">Create a student login account with a GCEM USN and password.</p>
+        </div>
+        <button id="closeStudentModal" class="icon-close" type="button" aria-label="Close student dialog">&times;</button>
+      </div>
+      <div id="studentInlineError" class="inline-alert hidden" role="alert"></div>
+      <form id="studentForm" class="auth-form" novalidate>
+        <div class="field">
+          <label for="nsName">Full Name</label>
+          <input id="nsName" type="text" required autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="nsDept">Branch / Department</label>
+          <select id="nsDept">
+            <option value="Computer Science &amp; Engineering">Computer Science &amp; Engg.</option>
+            <option value="Artificial Intelligence &amp; ML">AI &amp; Machine Learning</option>
+            <option value="Data Science">Data Science</option>
+            <option value="Information Science &amp; Engineering">Information Science &amp; Engg.</option>
+            <option value="Electronics &amp; Communication">Electronics &amp; Comm.</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="nsUsnSuffix">University Seat Number (USN)</label>
+          <div class="usn-input-wrap">
+            <span class="usn-prefix" aria-hidden="true">1GD</span>
+            <input id="nsUsnSuffix" type="text" maxlength="7" autocapitalize="characters" autocomplete="off" required />
+          </div>
+          <span class="field-hint">Fixed college code 1GD + 2-digit admission year + branch code + 3-digit roll number</span>
+        </div>
+        <div class="field">
+          <label for="nsEmail">Email Address</label>
+          <input id="nsEmail" type="email" required autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="nsPassword" id="nsPasswordLabel">Login Password</label>
+          <div class="password-wrap">
+            <input id="nsPassword" type="password" minlength="4" autocomplete="new-password" />
+            <button type="button" class="toggle-pw-btn" data-target="nsPassword" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <span class="field-hint" id="nsPasswordHint">Minimum 4 characters</span>
+        </div>
+        <button id="studentSubmitBtn" type="submit" class="btn-primary btn-block">Create Student Account</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== ADD / EDIT COURSE MODAL (ADMIN ONLY) ==================== -->
+  <div id="courseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="courseModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="courseModalTitle">Add New Course</h2>
+          <p class="modal-sub" id="courseModalSub">Publish a course to the GCEM catalog.</p>
+        </div>
+        <button id="closeCourseModal" class="icon-close" type="button" aria-label="Close course dialog">&times;</button>
+      </div>
+      <div id="courseInlineError" class="inline-alert hidden" role="alert"></div>
+      <form id="courseForm" class="auth-form">
+        <div class="field-row">
+          <div class="field">
+            <label for="ncCode">Course Code</label>
+            <input id="ncCode" type="text" required maxlength="16" autocapitalize="characters" />
+          </div>
+          <div class="field">
+            <label for="ncSeats">Max Seats</label>
+            <input id="ncSeats" type="number" min="1" max="500" value="60" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="ncTitle">Course Title</label>
+          <input id="ncTitle" type="text" required />
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ncInstructor">Instructor</label>
+            <input id="ncInstructor" type="text" required />
+          </div>
+          <div class="field">
+            <label for="ncCredits">Credits</label>
+            <input id="ncCredits" type="number" min="1" max="6" value="4" required />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="ncDept">Department</label>
+            <input id="ncDept" type="text" required />
+          </div>
+          <div class="field">
+            <label for="ncSchedule">Schedule</label>
+            <input id="ncSchedule" type="text" required />
+          </div>
+        </div>
+        <button id="courseSubmitBtn" type="submit" class="btn-primary btn-block">Create Course</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE CONFIG MODAL (ADMIN ONLY) ==================== -->
+  <div id="firebaseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="firebaseModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="firebaseModalTitle">Cloud Database Settings</h2>
+          <p class="modal-sub">Connected to Cloud Firestore (Free Spark Tier). Update or switch to local mode below.</p>
+        </div>
+        <button id="closeFirebaseModal" class="icon-close" type="button" aria-label="Close database settings">&times;</button>
+      </div>
+      <div id="fbInlineError" class="inline-alert hidden" role="alert"></div>
+      <form id="firebaseForm" class="auth-form">
+        <div class="field">
+          <label for="fbDbUrl">Cloud Firestore / Firebase Database URL</label>
+          <input id="fbDbUrl" type="url" />
+        </div>
+        <div class="field">
+          <label for="fbAuthSecret">Auth Token (Optional)</label>
+          <div class="password-wrap">
+            <input id="fbAuthSecret" type="password" />
+            <button type="button" class="toggle-pw-btn" data-target="fbAuthSecret" aria-label="Show token" aria-pressed="false">Show</button>
+          </div>
+        </div>
+        <div class="modal-actions-row">
+          <button id="fbClearBtn" type="button" class="btn-secondary">Use Local Mode</button>
+          <button id="fbSaveBtn" type="submit" class="btn-primary">Save &amp; Sync</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRM ACTION MODAL ==================== -->
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card modal-compact">
+      <div class="modal-head">
+        <div>
+          <h2 id="confirmModalTitle">Confirm Deletion</h2>
+          <p class="modal-sub" id="confirmModalMsg">Are you sure you want to proceed?</p>
+        </div>
+        <button id="closeConfirmModal" class="icon-close" type="button" aria-label="Cancel">&times;</button>
+      </div>
+      <div class="modal-actions-row">
+        <button id="confirmCancelBtn" type="button" class="btn-secondary">Cancel</button>
+        <button id="confirmProceedBtn" type="button" class="btn-danger-solid">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="firebase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
